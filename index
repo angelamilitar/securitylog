@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECURELOG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0a0a0a;--offwhite:#f5f5f0;--lightgray:#ebebeb;--midgray:#888;
+  --red:#c0392b;--green:#27ae60;--border:1px solid #0a0a0a;
+  --font:'DM Mono',monospace;
+}
+html,body{height:100%;font-family:var(--font);background:var(--offwhite);color:var(--black);font-size:13px;line-height:1.5}
+button{font-family:var(--font);cursor:pointer;border:0;outline:0}
+input,select,textarea{font-family:var(--font)}
+a{color:inherit;text-decoration:none}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--black);padding:8px 12px;text-align:left}
+th{font-size:10px;letter-spacing:.15em;text-transform:uppercase;background:var(--black);color:var(--offwhite);font-weight:400}
+.lbl{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--midgray)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-family:var(--font);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:var(--border);background:transparent;color:var(--black);cursor:pointer;transition:background .1s,color .1s}
+.btn:hover{background:var(--black);color:var(--offwhite)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--black);color:var(--offwhite)}
+.btn.primary:hover{background:#333}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn.sm{padding:4px 10px;font-size:10px}
+.badge{display:inline-block;padding:2px 8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor}
+.badge.active{color:var(--green);border-color:var(--green)}
+.badge.inactive{color:var(--midgray);border-color:var(--midgray)}
+.badge.pending{color:#e67e22;border-color:#e67e22}
+.badge.entry{color:var(--green);border-color:var(--green)}
+.badge.exit{color:var(--red);border-color:var(--red)}
+.badge.approved{color:var(--green);border-color:var(--green)}
+.badge.rejected{color:var(--red);border-color:var(--red)}
+.badge.revoked{color:var(--red);border-color:var(--red)}
+.badge.danger-type{color:var(--red);border-color:var(--red)}
+.input{width:100%;padding:10px 12px;border:var(--border);background:transparent;font-family:var(--font);font-size:13px;outline:none}
+.input:focus{background:#f0f0eb}
+select.input{cursor:pointer}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal{background:var(--offwhite);border:var(--border);min-width:460px;max-width:600px;width:90%;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:var(--border)}
+.modal-title{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:500}
+.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--midgray);font-family:var(--font)}
+.modal-body{padding:20px}
+.modal-footer{padding:16px 20px;border-top:var(--border);display:flex;gap:8px;justify-content:flex-end}
+.stat-card{border:var(--border);padding:16px;background:var(--offwhite)}
+.stat-card .stat-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--midgray);margin-bottom:8px}
+.stat-card .stat-value{font-size:40px;font-weight:300;line-height:1}
+.stat-card .stat-sub{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--midgray);margin-top:4px}
+.empty-state{padding:48px 24px;text-align:center;border:1px dashed #999;color:var(--midgray)}
+.empty-state p{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+.toast{padding:12px 16px;border:var(--border);background:var(--offwhite);font-size:11px;letter-spacing:.08em;min-width:240px;animation:slideIn .2s ease}
+.toast.success{border-left:4px solid var(--green)}
+.toast.error{border-left:4px solid var(--red)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+#app{min-height:100vh}
+/* ADMIN LAYOUT */
+.admin-layout{display:flex;min-height:100vh}
+.sidebar{width:200px;min-width:200px;background:var(--black);color:var(--offwhite);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar-brand{padding:20px 16px;border-bottom:1px solid #333;font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+.sidebar-brand span{color:var(--midgray);font-size:10px;display:block;letter-spacing:.15em;margin-top:2px}
+.sidebar-nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#999;cursor:pointer;border:none;background:none;width:100%;transition:color .1s,background .1s}
+.nav-item:hover{color:var(--offwhite);background:#1a1a1a}
+.nav-item.active{color:var(--offwhite);background:#222;border-left:2px solid var(--offwhite)}
+.nav-item svg{flex-shrink:0}
+.sidebar-footer{padding:16px;border-top:1px solid #333}
+.admin-main{flex:1;overflow-x:auto}
+.page-header{padding:24px 32px;border-bottom:var(--border);background:var(--offwhite)}
+.page-title{font-size:18px;letter-spacing:.1em;text-transform:uppercase;font-weight:400}
+.page-sub{font-size:10px;color:var(--midgray);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.page-content{padding:24px 32px}
+/* GUARD LAYOUT */
+.guard-layout{max-width:600px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.guard-nav{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:var(--border);background:var(--offwhite);position:sticky;top:0;z-index:10}
+.guard-nav-brand{font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.guard-nav-tabs{display:flex;gap:0}
+.guard-tab{padding:8px 14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:var(--border);background:none;cursor:pointer;margin-left:-1px}
+.guard-tab.active{background:var(--black);color:var(--offwhite)}
+.guard-content{flex:1;padding:16px}
+/* RESIDENT LAYOUT */
+.resident-page{max-width:480px;margin:0 auto;padding:24px 16px;min-height:100vh}
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--offwhite)}
+.login-box{border:var(--border);padding:40px;width:360px;background:var(--offwhite)}
+.login-brand{font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-bottom:8px}
+.login-sub{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--midgray);text-align:center;margin-bottom:32px}
+/* SCAN */
+.scan-result{border:var(--border);padding:24px;text-align:center;margin-top:16px}
+.scan-result .type-badge{font-size:32px;letter-spacing:.2em;text-transform:uppercase;font-weight:300;margin:16px 0}
+.scan-result.entry .type-badge{color:var(--green)}
+.scan-result.exit .type-badge{color:var(--red)}
+.scan-result.error .type-badge{color:var(--red);font-size:20px}
+.qr-placeholder{background:var(--lightgray);border:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--midgray)}
+/* filter bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end}
+.filter-bar input,.filter-bar select{padding:8px 10px;border:var(--border);background:transparent;font-family:var(--font);font-size:12px;outline:none}
+.filter-bar input:focus,.filter-bar select:focus{background:#f0f0eb}
+/* pagination */
+.pagination{display:flex;gap:0;align-items:center;margin-top:16px}
+.page-btn{padding:8px 14px;border:var(--border);background:none;font-family:var(--font);font-size:11px;cursor:pointer;margin-left:-1px}
+.page-btn:hover{background:var(--lightgray)}
+.page-btn.active{background:var(--black);color:var(--offwhite)}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;border:var(--border);margin-bottom:24px}
+.stat-grid .stat-card{border:none;border-right:1px solid var(--black)}
+.stat-grid .stat-card:last-child{border-right:none}
+/* tabs */
+.tab-bar{display:flex;border-bottom:var(--border);margin-bottom:16px}
+.tab{padding:10px 16px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{border-bottom-color:var(--black);font-weight:500}
+/* activity */
+.activity-item{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--lightgray)}
+.activity-item:last-child{border-bottom:none}
+/* inside table */
+.currently-inside{background:rgba(39,174,96,.05);border-left:3px solid var(--green)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ==================== MOCK DATA ====================
+const MOCK_RESIDENTS = [
+  {id:'r1',residentId:'RES-4821',name:'Elena Reyes',unit:'4B',email:'elena@example.com',phone:'555-0101',status:'active',pin:'1234',createdAt:new Date('2024-01-15')},
+  {id:'r2',residentId:'RES-3302',name:'Marco Santos',unit:'2A',email:'marco@example.com',phone:'555-0102',status:'active',pin:'5678',createdAt:new Date('2024-02-01')},
+  {id:'r3',residentId:'RES-7194',name:'Priya Mehta',unit:'7C',email:'priya@example.com',phone:'555-0103',status:'active',pin:'9012',createdAt:new Date('2024-03-10')},
+  {id:'r4',residentId:'RES-5538',name:'James Lin',unit:'1D',email:'james@example.com',phone:'555-0104',status:'inactive',pin:'3456',createdAt:new Date('2024-04-05')},
+  {id:'r5',residentId:'RES-2291',name:'Fatima Al-Hassan',unit:'9A',email:'fatima@example.com',phone:'555-0105',status:'pending',pin:'7890',createdAt:new Date('2024-05-20')},
+  {id:'r6',residentId:'RES-8847',name:'Thomas Okafor',unit:'3F',email:'thomas@example.com',phone:'555-0106',status:'active',pin:'2468',createdAt:new Date('2024-06-01')},
+];
+const MOCK_GUARDS = [
+  {id:'g1',name:'Ray Valdez',username:'rvaldez',shift:'morning',status:'active',createdAt:new Date('2024-01-01')},
+  {id:'g2',name:'Donna Cruz',username:'dcruz',shift:'evening',status:'active',createdAt:new Date('2024-01-15')},
+  {id:'g3',name:'Manny Bautista',username:'mbautista',shift:'night',status:'revoked',createdAt:new Date('2024-02-01')},
+];
+const now = new Date();
+const todayStart = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const MOCK_LOGS = [
+  {id:'l1',residentId:'RES-4821',name:'Elena Reyes',unit:'4B',type:'ENTRY',timestamp:new Date(todayStart.getTime()+7*3600000),method:'QR_SCAN'},
+  {id:'l2',residentId:'RES-3302',name:'Marco Santos',unit:'2A',type:'ENTRY',timestamp:new Date(todayStart.getTime()+8*3600000),method:'MANUAL'},
+  {id:'l3',residentId:'RES-7194',name:'Priya Mehta',unit:'7C',type:'ENTRY',timestamp:new Date(todayStart.getTime()+9*3600000),method:'QR_SCAN'},
+  {id:'l4',residentId:'RES-3302',name:'Marco Santos',unit:'2A',type:'EXIT',timestamp:new Date(todayStart.getTime()+10*3600000),method:'QR_SCAN'},
+  {id:'l5',residentId:'RES-8847',name:'Thomas Okafor',unit:'3F',type:'ENTRY',timestamp:new Date(todayStart.getTime()+11*3600000),method:'PIN'},
+  {id:'l6',residentId:'RES-4821',name:'Elena Reyes',unit:'4B',type:'EXIT',timestamp:new Date(todayStart.getTime()+14*3600000),method:'QR_SCAN'},
+  {id:'l7',residentId:'RES-7194',name:'Priya Mehta',unit:'7C',type:'EXIT',timestamp:new Date(todayStart.getTime()+15*3600000),method:'MANUAL'},
+  {id:'l8',residentId:'RES-4821',name:'Elena Reyes',unit:'4B',type:'ENTRY',timestamp:new Date(todayStart.getTime()+17*3600000),method:'QR_SCAN'},
+  {id:'l9',residentId:'RES-8847',name:'Thomas Okafor',unit:'3F',type:'EXIT',timestamp:new Date(todayStart.getTime()+18*3600000),method:'QR_SCAN'},
+  {id:'l10',residentId:'RES-3302',name:'Marco Santos',unit:'2A',type:'ENTRY',timestamp:new Date(todayStart.getTime()+19*3600000),method:'PIN'},
+  // older logs
+  {id:'l11',residentId:'RES-4821',name:'Elena Reyes',unit:'4B',type:'ENTRY',timestamp:new Date(todayStart.getTime()-24*3600000),method:'QR_SCAN'},
+  {id:'l12',residentId:'RES-3302',name:'Marco Santos',unit:'2A',type:'ENTRY',timestamp:new Date(todayStart.getTime()-48*3600000),method:'QR_SCAN'},
+  {id:'l13',residentId:'RES-7194',name:'Priya Mehta',unit:'7C',type:'EXIT',timestamp:new Date(todayStart.getTime()-48*3600000),method:'MANUAL'},
+];
+const MOCK_VISITORS = [
+  {id:'v1',name:'Alex Turner',hostResidentId:'RES-4821',hostName:'Elena Reyes',hostUnit:'4B',purpose:'Personal visit',visitDate:'2025-01-15',status:'approved',createdAt:new Date()},
+  {id:'v2',name:'Sophie Chen',hostResidentId:'RES-3302',hostName:'Marco Santos',hostUnit:'2A',purpose:'Delivery',visitDate:'2025-01-15',status:'pending',createdAt:new Date()},
+  {id:'v3',name:'Mark Webb',hostResidentId:'RES-7194',hostName:'Priya Mehta',hostUnit:'7C',purpose:'Maintenance',visitDate:'2025-01-14',status:'rejected',createdAt:new Date()},
+  {id:'v4',name:'Lisa Park',hostResidentId:'RES-8847',hostName:'Thomas Okafor',hostUnit:'3F',purpose:'Meeting',visitDate:'2025-01-15',status:'approved',createdAt:new Date()},
+];
+const MOCK_BLACKLIST = [
+  {id:'b1',name:'Victor Ramos',type:'FORMER RESIDENT',reason:'Non-payment and property damage',dateAdded:'2024-11-01'},
+  {id:'b2',name:'ABC-1234',type:'VEHICLE',reason:'Unauthorized access attempts',dateAdded:'2024-12-15'},
+  {id:'b3',name:'Diego Morales',type:'CONTRACTOR',reason:'Theft of building materials',dateAdded:'2025-01-05'},
+];
+
+// ==================== STATE ====================
+let state = {
+  view: 'login', // login | admin | guard | resident
+  adminPage: 'dashboard',
+  guardPage: 'scan',
+  user: null, // {role, name, id}
+  residents: [...MOCK_RESIDENTS],
+  guards: [...MOCK_GUARDS],
+  logs: [...MOCK_LOGS],
+  visitors: [...MOCK_VISITORS],
+  blacklist: [...MOCK_BLACKLIST],
+  modal: null,
+  residentSession: null, // for resident portal
+  scanResult: null,
+};
+
+// ==================== UTILITIES ====================
+let nextId = 100;
+function uid(){return 'id_'+(++nextId)}
+function fmt(d){if(!d)return'—';const dt=d instanceof Date?d:new Date(d);return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function fmtTime(d){if(!d)return'—';const dt=d instanceof Date?d:new Date(d);return dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+function fmtDateTime(d){if(!d)return'—';return fmt(d)+' '+fmtTime(d)}
+function randomPin(){return String(Math.floor(1000+Math.random()*9000))}
+function randomId(){return'RES-'+String(Math.floor(1000+Math.random()*9000))}
+function isToday(d){const dt=d instanceof Date?d:new Date(d);const t=new Date();return dt.getFullYear()===t.getFullYear()&&dt.getMonth()===t.getMonth()&&dt.getDate()===t.getDate()}
+
+// Toast system
+function toast(msg,type='success'){
+  const c=document.getElementById('toast-container');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.textContent=msg;
+  c.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ==================== RENDER ENGINE ====================
+function render(){
+  const app=document.getElementById('app');
+  if(state.view==='login') app.innerHTML=renderLogin();
+  else if(state.view==='admin') app.innerHTML=renderAdmin();
+  else if(state.view==='guard') app.innerHTML=renderGuard();
+  else if(state.view==='resident') app.innerHTML=renderResident();
+  attachEvents();
+}
+
+// ==================== LOGIN ====================
+function renderLogin(){
+  return`<div class="login-page">
+  <div class="login-box">
+    <div class="login-brand">SECURELOG</div>
+    <div class="login-sub">Building Access Management</div>
+    <div class="form-group">
+      <label class="lbl">Role</label>
+      <select class="input" id="login-role">
+        <option value="admin">Admin</option>
+        <option value="guard">Guard</option>
+        <option value="resident">Resident</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="lbl" id="login-id-label">Email / Username</label>
+      <input class="input" id="login-id" placeholder="Enter ID" />
+    </div>
+    <div class="form-group">
+      <label class="lbl" id="login-pw-label">Password / PIN</label>
+      <input class="input" type="password" id="login-pw" placeholder="Enter credential" />
+    </div>
+    <button class="btn primary" style="width:100%;justify-content:center" id="login-btn">SIGN IN</button>
+    <div style="margin-top:16px;padding:12px;background:var(--lightgray);font-size:10px;letter-spacing:.08em;color:var(--midgray)">
+      DEMO — Admin: admin / admin &nbsp;|&nbsp; Guard: guard / guard &nbsp;|&nbsp; Resident: RES-4821 / 1234
+    </div>
+  </div>
+</div>`}
+
+// ==================== ADMIN ====================
+function renderAdmin(){
+  const pages={
+    dashboard:renderDashboard,
+    logs:renderLogHistory,
+    residents:renderResidents,
+    guards:renderGuards,
+    blacklist:renderBlacklist,
+    visitors:renderVisitors,
+  };
+  const pageHtml=(pages[state.adminPage]||renderDashboard)();
+  const navItems=[
+    {key:'dashboard',icon:iconGrid,label:'Dashboard'},
+    {key:'logs',icon:iconList,label:'Log History'},
+    {key:'residents',icon:iconUsers,label:'Residents'},
+    {key:'guards',icon:iconShield,label:'Guards'},
+    {key:'blacklist',icon:iconBan,label:'Blacklist'},
+    {key:'visitors',icon:iconUser,label:'Visitors'},
+  ];
+  return`<div class="admin-layout">
+  <div class="sidebar">
+    <div class="sidebar-brand">SECURELOG<span>ADMIN PANEL</span></div>
+    <nav class="sidebar-nav">
+      ${navItems.map(n=>`<button class="nav-item ${state.adminPage===n.key?'active':''}" data-nav="${n.key}">${n.icon(14)}${n.label}</button>`).join('')}
+    </nav>
+    <div class="sidebar-footer">
+      <div class="lbl" style="color:#555;margin-bottom:4px">SIGNED IN AS</div>
+      <div style="color:#fff;font-size:11px">${state.user?.name||'Administrator'}</div>
+      <button class="btn sm" style="margin-top:12px;border-color:#555;color:#999;width:100%;justify-content:center" id="logout-btn">LOG OUT</button>
+    </div>
+  </div>
+  <div class="admin-main">${pageHtml}${state.modal?renderModal():''}</div>
+</div>`}
+
+function renderDashboard(){
+  // Currently inside = last log per resident = ENTRY
+  const lastLogs={};
+  [...state.logs].sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp)).forEach(l=>lastLogs[l.residentId]=l);
+  const inside=Object.values(lastLogs).filter(l=>l.type==='ENTRY');
+  const recentLogs=[...state.logs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).slice(0,10);
+  const activeResidents=state.residents.filter(r=>r.status==='active').length;
+  const onDutyGuards=state.guards.filter(g=>g.status==='active').length;
+  const lastScan=recentLogs[0]?fmtDateTime(recentLogs[0].timestamp):'—';
+  return`<div class="page-header"><div class="page-title">Dashboard</div><div class="page-sub">Real-time building status</div></div>
+<div class="page-content">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Currently Inside</div><div class="stat-value">${inside.length}</div><div class="stat-sub">Residents</div></div>
+    <div class="stat-card"><div class="stat-label">Active Residents</div><div class="stat-value">${activeResidents}</div><div class="stat-sub">Total enrolled</div></div>
+    <div class="stat-card"><div class="stat-label">Guards On Duty</div><div class="stat-value">${onDutyGuards}</div><div class="stat-sub">Active accounts</div></div>
+    <div class="stat-card"><div class="stat-label">Last Scan</div><div class="stat-value" style="font-size:16px;padding-top:8px">${lastScan}</div><div class="stat-sub">Timestamp</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div>
+      <div class="lbl" style="margin-bottom:12px">Currently Inside (${inside.length})</div>
+      ${inside.length===0?`<div class="empty-state"><p>No residents currently inside</p></div>`:`
+      <table><thead><tr><th>Name</th><th>Unit</th><th>Entry Time</th></tr></thead><tbody>
+      ${inside.map(l=>`<tr class="currently-inside"><td>${l.name}</td><td>${l.unit}</td><td>${fmtTime(l.timestamp)}</td></tr>`).join('')}
+      </tbody></table>`}
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:12px">Recent Activity</div>
+      <div>${recentLogs.map(l=>`<div class="activity-item">
+        <span class="badge ${l.type.toLowerCase()}">${l.type}</span>
+        <div style="flex:1"><div style="font-size:12px;font-weight:500">${l.name} — Unit ${l.unit}</div><div style="font-size:10px;color:var(--midgray)">${fmtDateTime(l.timestamp)} · ${l.method}</div></div>
+      </div>`).join('')}</div>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="lbl" style="margin-bottom:12px">Security Posts</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:var(--border)">
+      ${['Main Entrance','Parking Gate','Side Entrance'].map((p,i)=>`<div style="padding:16px;border-right:${i<2?'var(--border)':'none'}">
+        <div class="lbl">${p}</div>
+        <div style="margin-top:8px"><span class="badge active">OPERATIONAL</span></div>
+        <div style="font-size:10px;color:var(--midgray);margin-top:6px">Guard: ${state.guards[i%state.guards.length]?.name||'Unassigned'}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`}
+
+function renderLogHistory(){
+  const page=state.logPage||1;const perPage=20;
+  let filtered=[...state.logs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  if(state.logFilter){
+    const f=state.logFilter;
+    if(f.name)filtered=filtered.filter(l=>l.name.toLowerCase().includes(f.name.toLowerCase()));
+    if(f.unit)filtered=filtered.filter(l=>l.unit.toLowerCase().includes(f.unit.toLowerCase()));
+    if(f.type&&f.type!=='all')filtered=filtered.filter(l=>l.type===f.type);
+  }
+  const total=filtered.length;
+  const paged=filtered.slice((page-1)*perPage,page*perPage);
+  return`<div class="page-header"><div class="page-title">Log History</div><div class="page-sub">Complete access audit trail</div></div>
+<div class="page-content">
+  <div class="filter-bar">
+    <input placeholder="SEARCH NAME" value="${state.logFilter?.name||''}" data-filter="name" style="width:160px">
+    <input placeholder="UNIT" value="${state.logFilter?.unit||''}" data-filter="unit" style="width:80px">
+    <select data-filter="type" style="padding:8px 10px;border:var(--border);background:transparent;font-family:var(--font);font-size:12px">
+      <option value="all" ${(state.logFilter?.type||'all')==='all'?'selected':''}>ALL TYPES</option>
+      <option value="ENTRY" ${state.logFilter?.type==='ENTRY'?'selected':''}>ENTRY</option>
+      <option value="EXIT" ${state.logFilter?.type==='EXIT'?'selected':''}>EXIT</option>
+    </select>
+    <button class="btn sm" id="export-csv">EXPORT CSV</button>
+    <div style="margin-left:auto;font-size:10px;color:var(--midgray);align-self:center">${total} RECORDS</div>
+  </div>
+  ${paged.length===0?`<div class="empty-state"><p>No logs found</p></div>`:`
+  <table><thead><tr><th>Resident ID</th><th>Name</th><th>Unit</th><th>Type</th><th>Timestamp</th><th>Method</th></tr></thead><tbody>
+  ${paged.map(l=>`<tr><td style="color:var(--midgray)">${l.residentId}</td><td>${l.name}</td><td>${l.unit}</td><td><span class="badge ${l.type.toLowerCase()}">${l.type}</span></td><td>${fmtDateTime(l.timestamp)}</td><td style="font-size:10px;color:var(--midgray)">${l.method}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="pagination">
+    <button class="page-btn" data-pg="${page-1}" ${page<=1?'disabled':''}>← PREV</button>
+    <span style="padding:8px 16px;border:var(--border);margin-left:-1px;font-size:10px;letter-spacing:.1em">${page} / ${Math.ceil(total/perPage)||1}</span>
+    <button class="page-btn" data-pg="${page+1}" ${page>=Math.ceil(total/perPage)?'disabled':''}>NEXT →</button>
+  </div>`}
+</div>`}
+
+function renderResidents(){
+  let list=[...state.residents];
+  const f=state.resFilter||{};
+  if(f.q)list=list.filter(r=>r.name.toLowerCase().includes(f.q.toLowerCase())||r.residentId.includes(f.q)||r.unit.toLowerCase().includes(f.q.toLowerCase()));
+  if(f.status&&f.status!=='all')list=list.filter(r=>r.status===f.status);
+  const total=state.residents.length,active=state.residents.filter(r=>r.status==='active').length;
+  const inactive=state.residents.filter(r=>r.status==='inactive').length,pending=state.residents.filter(r=>r.status==='pending').length;
+  return`<div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+  <div><div class="page-title">Residents</div><div class="page-sub">Resident registry</div></div>
+  <button class="btn primary" id="add-resident-btn">+ ADD RESIDENT</button>
+</div>
+<div class="page-content">
+  <div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Active</div><div class="stat-value" style="color:var(--green)">${active}</div></div>
+    <div class="stat-card"><div class="stat-label">Inactive</div><div class="stat-value" style="color:var(--midgray)">${inactive}</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" style="color:#e67e22">${pending}</div></div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="SEARCH NAME / UNIT / ID" value="${f.q||''}" data-res-filter="q" style="width:220px">
+    <select data-res-filter="status" style="padding:8px 10px;border:var(--border);background:transparent;font-family:var(--font);font-size:12px">
+      <option value="all" ${(f.status||'all')==='all'?'selected':''}>ALL STATUS</option>
+      <option value="active" ${f.status==='active'?'selected':''}>ACTIVE</option>
+      <option value="inactive" ${f.status==='inactive'?'selected':''}>INACTIVE</option>
+      <option value="pending" ${f.status==='pending'?'selected':''}>PENDING</option>
+    </select>
+  </div>
+  ${list.length===0?`<div class="empty-state"><p>No residents found</p></div>`:`
+  <table><thead><tr><th>ID</th><th>Name</th><th>Unit</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${list.map(r=>`<tr>
+    <td style="font-size:11px;color:var(--midgray)">${r.residentId}</td>
+    <td>${r.name}</td><td>${r.unit}</td>
+    <td style="font-size:11px;color:var(--midgray)">${r.email}</td>
+    <td><span class="badge ${r.status}">${r.status.toUpperCase()}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn sm" data-action="edit-resident" data-id="${r.id}">EDIT</button>
+      <button class="btn sm ${r.status==='active'?'danger':''}" data-action="toggle-resident" data-id="${r.id}" style="margin-left:4px">${r.status==='active'?'DEACTIVATE':'ACTIVATE'}</button>
+      <button class="btn sm" data-action="reset-pin" data-id="${r.id}" style="margin-left:4px">RESET PIN</button>
+      <button class="btn sm" data-action="view-qr" data-id="${r.id}" style="margin-left:4px">QR</button>
+    </td>
+  </tr>`).join('')}
+  </tbody></table>`}
+</div>`}
+
+function renderGuards(){
+  const active=state.guards.filter(g=>g.status==='active').length;
+  const revoked=state.guards.filter(g=>g.status==='revoked').length;
+  return`<div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+  <div><div class="page-title">Guards</div><div class="page-sub">Security personnel</div></div>
+  <button class="btn primary" id="add-guard-btn">+ ADD GUARD</button>
+</div>
+<div class="page-content">
+  <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card"><div class="stat-label">Total Guards</div><div class="stat-value">${state.guards.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Active</div><div class="stat-value" style="color:var(--green)">${active}</div></div>
+    <div class="stat-card"><div class="stat-label">Revoked</div><div class="stat-value" style="color:var(--red)">${revoked}</div></div>
+  </div>
+  <table><thead><tr><th>Name</th><th>Username</th><th>Shift</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+  ${state.guards.map(g=>`<tr>
+    <td>${g.name}</td><td style="color:var(--midgray)">${g.username}</td>
+    <td style="text-transform:uppercase;font-size:11px">${g.shift}</td>
+    <td><span class="badge ${g.status}">${g.status.toUpperCase()}</span></td>
+    <td style="font-size:11px;color:var(--midgray)">${fmt(g.createdAt)}</td>
+    <td>
+      <button class="btn sm" data-action="edit-guard" data-id="${g.id}">EDIT</button>
+      <button class="btn sm ${g.status==='active'?'danger':''}" data-action="toggle-guard" data-id="${g.id}" style="margin-left:4px">${g.status==='active'?'REVOKE':'RESTORE'}</button>
+    </td>
+  </tr>`).join('')}
+  </tbody></table>
+</div>`}
+
+function renderBlacklist(){
+  return`<div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+  <div><div class="page-title">Blacklist</div><div class="page-sub">Denied entry registry</div></div>
+  <button class="btn primary" id="add-blacklist-btn">+ ADD ENTRY</button>
+</div>
+<div class="page-content">
+  ${state.blacklist.length===0?`<div class="empty-state"><p>No blacklist entries</p></div>`:`
+  <table><thead><tr><th>Name / Plate</th><th>Type</th><th>Reason</th><th>Date Added</th><th>Actions</th></tr></thead><tbody>
+  ${state.blacklist.map(b=>`<tr>
+    <td style="font-weight:500">${b.name}</td>
+    <td><span class="badge danger-type">${b.type}</span></td>
+    <td style="font-size:11px;max-width:240px">${b.reason}</td>
+    <td style="font-size:11px;color:var(--midgray)">${b.dateAdded}</td>
+    <td><button class="btn sm danger" data-action="remove-blacklist" data-id="${b.id}">REMOVE</button></td>
+  </tr>`).join('')}
+  </tbody></table>`}
+</div>`}
+
+function renderVisitors(){
+  const tab=state.visitorTab||'all';
+  let list=[...state.visitors].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(tab!=='all')list=list.filter(v=>v.status===tab);
+  const counts={all:state.visitors.length,pending:state.visitors.filter(v=>v.status==='pending').length,approved:state.visitors.filter(v=>v.status==='approved').length,rejected:state.visitors.filter(v=>v.status==='rejected').length};
+  return`<div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+  <div><div class="page-title">Visitors</div><div class="page-sub">Visitor management</div></div>
+  <button class="btn primary" id="add-visitor-btn">+ ADD VISITOR</button>
+</div>
+<div class="page-content">
+  <div class="tab-bar">
+    ${['all','pending','approved','rejected'].map(t=>`<button class="tab ${tab===t?'active':''}" data-visitor-tab="${t}">${t.toUpperCase()} (${counts[t]})</button>`).join('')}
+  </div>
+  ${list.length===0?`<div class="empty-state"><p>No visitor requests</p></div>`:`
+  <table><thead><tr><th>Visitor</th><th>Host</th><th>Unit</th><th>Purpose</th><th>Visit Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${list.map(v=>`<tr>
+    <td>${v.name}</td><td>${v.hostName}</td><td>${v.hostUnit}</td>
+    <td style="font-size:11px">${v.purpose}</td>
+    <td style="font-size:11px;color:var(--midgray)">${v.visitDate}</td>
+    <td><span class="badge ${v.status}">${v.status.toUpperCase()}</span></td>
+    <td>${v.status==='pending'?`<button class="btn sm" data-action="approve-visitor" data-id="${v.id}">APPROVE</button> <button class="btn sm danger" data-action="reject-visitor" data-id="${v.id}">REJECT</button>`:'—'}</td>
+  </tr>`).join('')}
+  </tbody></table>`}
+</div>`}
+
+// ==================== MODALS ====================
+function renderModal(){
+  const m=state.modal;
+  if(!m)return'';
+  let content='';
+  if(m.type==='add-resident')content=renderAddResidentModal();
+  else if(m.type==='edit-resident')content=renderEditResidentModal(m.data);
+  else if(m.type==='view-qr')content=renderQRModal(m.data);
+  else if(m.type==='add-guard')content=renderAddGuardModal();
+  else if(m.type==='edit-guard')content=renderEditGuardModal(m.data);
+  else if(m.type==='add-blacklist')content=renderAddBlacklistModal();
+  else if(m.type==='add-visitor')content=renderAddVisitorModal();
+  else if(m.type==='confirm')content=renderConfirmModal(m.data);
+  return`<div class="modal-overlay" id="modal-overlay">${content}</div>`;
+}
+
+function renderAddResidentModal(){
+  const pin=randomPin(),rid=randomId();
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Register Resident</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;margin-bottom:16px;border:1px dashed #999;padding:12px">
+      <div><div class="lbl">Auto-generated ID</div><div style="font-size:18px;font-weight:500;margin-top:4px">${rid}</div></div>
+      <div><div class="lbl">Auto-generated PIN</div><div style="font-size:18px;font-weight:500;margin-top:4px">${pin}</div></div>
+    </div>
+    <input type="hidden" id="new-res-id" value="${rid}"><input type="hidden" id="new-res-pin" value="${pin}">
+    <div class="form-group"><label class="lbl">Full Name *</label><input class="input" id="new-res-name" placeholder="Resident name"></div>
+    <div class="form-group"><label class="lbl">Unit *</label><input class="input" id="new-res-unit" placeholder="e.g. 4B"></div>
+    <div class="form-group"><label class="lbl">Email</label><input class="input" id="new-res-email" type="email" placeholder="email@example.com"></div>
+    <div class="form-group"><label class="lbl">Phone</label><input class="input" id="new-res-phone" placeholder="555-0100"></div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn primary" id="save-resident-btn">REGISTER</button></div>
+</div>`}
+
+function renderEditResidentModal(r){
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Edit Resident — ${r.residentId}</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="edit-res-id" value="${r.id}">
+    <div class="form-group"><label class="lbl">Full Name</label><input class="input" id="edit-res-name" value="${r.name}"></div>
+    <div class="form-group"><label class="lbl">Unit</label><input class="input" id="edit-res-unit" value="${r.unit}"></div>
+    <div class="form-group"><label class="lbl">Email</label><input class="input" id="edit-res-email" value="${r.email}"></div>
+    <div class="form-group"><label class="lbl">Phone</label><input class="input" id="edit-res-phone" value="${r.phone}"></div>
+    <div class="form-group"><label class="lbl">Status</label>
+      <select class="input" id="edit-res-status">
+        ${['active','inactive','pending'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn primary" id="update-resident-btn">UPDATE</button></div>
+</div>`}
+
+function renderQRModal(r){
+  // Generate ASCII QR placeholder (real impl would use qrcode lib)
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">QR Code — ${r.residentId}</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body" style="text-align:center">
+    <div style="margin-bottom:12px"><div class="lbl">${r.name} · Unit ${r.unit}</div></div>
+    <div style="display:inline-block;padding:20px;border:var(--border);background:#fff">
+      <canvas id="qr-canvas" width="200" height="200"></canvas>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--midgray);letter-spacing:.1em">${r.residentId}</div>
+    <div style="margin-top:16px;font-size:10px;color:var(--midgray)">QR encodes resident ID only. Generated client-side, never stored.</div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CLOSE</button><button class="btn primary" id="download-qr-btn">DOWNLOAD QR</button></div>
+</div>`}
+
+function renderAddGuardModal(){
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Create Guard Account</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="lbl">Full Name *</label><input class="input" id="new-guard-name" placeholder="Guard name"></div>
+    <div class="form-group"><label class="lbl">Username *</label><input class="input" id="new-guard-user" placeholder="username"></div>
+    <div class="form-group"><label class="lbl">Shift</label>
+      <select class="input" id="new-guard-shift">
+        <option value="morning">Morning</option><option value="evening">Evening</option><option value="night">Night</option>
+      </select>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn primary" id="save-guard-btn">CREATE</button></div>
+</div>`}
+
+function renderEditGuardModal(g){
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Edit Guard</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="edit-guard-id" value="${g.id}">
+    <div class="form-group"><label class="lbl">Full Name</label><input class="input" id="edit-guard-name" value="${g.name}"></div>
+    <div class="form-group"><label class="lbl">Shift</label>
+      <select class="input" id="edit-guard-shift">
+        ${['morning','evening','night'].map(s=>`<option value="${s}" ${g.shift===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn primary" id="update-guard-btn">UPDATE</button></div>
+</div>`}
+
+function renderAddBlacklistModal(){
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Add to Blacklist</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="lbl">Name / Plate *</label><input class="input" id="bl-name" placeholder="Full name or plate number"></div>
+    <div class="form-group"><label class="lbl">Type</label>
+      <select class="input" id="bl-type">
+        ${['VISITOR','CONTRACTOR','VEHICLE','FORMER RESIDENT','FORMER GUARD','OTHER'].map(t=>`<option value="${t}">${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="lbl">Reason *</label><textarea class="input" id="bl-reason" rows="3" placeholder="Reason for blacklisting..."></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn danger" id="save-blacklist-btn">ADD TO BLACKLIST</button></div>
+</div>`}
+
+function renderAddVisitorModal(){
+  const activeRes=state.residents.filter(r=>r.status==='active');
+  const today=new Date().toISOString().split('T')[0];
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Register Visitor</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="lbl">Visitor Name *</label><input class="input" id="vis-name" placeholder="Full name"></div>
+    <div class="form-group"><label class="lbl">Host Resident *</label>
+      <select class="input" id="vis-host">
+        <option value="">— Select resident —</option>
+        ${activeRes.map(r=>`<option value="${r.residentId}" data-name="${r.name}" data-unit="${r.unit}">${r.name} (${r.unit})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="lbl">Purpose *</label><input class="input" id="vis-purpose" placeholder="Reason for visit"></div>
+    <div class="form-group"><label class="lbl">Visit Date *</label><input class="input" type="date" id="vis-date" value="${today}"></div>
+  </div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn primary" id="save-visitor-btn">REGISTER</button></div>
+</div>`}
+
+function renderConfirmModal(data){
+  return`<div class="modal">
+  <div class="modal-header"><div class="modal-title">Confirm Action</div><button class="modal-close" id="close-modal">×</button></div>
+  <div class="modal-body"><p style="font-size:13px">${data.message}</p></div>
+  <div class="modal-footer"><button class="btn" id="close-modal-btn">CANCEL</button><button class="btn danger" id="confirm-action-btn">CONFIRM</button></div>
+</div>`}
+
+// ==================== GUARD ====================
+function renderGuard(){
+  const pages={scan:renderScan,visitors:renderGuardVisitors,log:renderGuardLog};
+  return`<div class="guard-layout">
+  <div class="guard-nav">
+    <div class="guard-nav-brand">SECURELOG</div>
+    <div style="display:flex;gap:0">
+      ${[['scan','SCAN'],['visitors','VISITORS'],['log','TODAY\'S LOG']].map(([k,l])=>`<button class="guard-tab ${state.guardPage===k?'active':''}" data-guard-nav="${k}">${l}</button>`).join('')}
+    </div>
+    <button class="btn sm" id="logout-btn">OUT</button>
+  </div>
+  <div class="guard-content">${(pages[state.guardPage]||renderScan)()}</div>
+</div>`}
+
+function renderScan(){
+  const mode=state.scanMode||'manual';
+  return`<div>
+  <div style="display:flex;margin-bottom:16px;border:var(--border)">
+    <button class="guard-tab ${mode==='qr'?'active':''}" data-scan-mode="qr" style="flex:1;padding:12px;justify-content:center">QR SCAN</button>
+    <button class="guard-tab ${mode==='manual'?'active':''}" data-scan-mode="manual" style="flex:1;padding:12px;justify-content:center;margin-left:-1px">MANUAL ENTRY</button>
+  </div>
+  ${mode==='qr'?`<div style="border:var(--border);padding:40px;text-align:center;background:var(--lightgray)">
+    <div class="lbl" style="margin-bottom:16px">Camera QR Scanner Active</div>
+    <div style="width:200px;height:200px;border:3px dashed #999;margin:0 auto;display:flex;align-items:center;justify-content:center">
+      <span style="font-size:10px;letter-spacing:.1em;color:var(--midgray)">CAMERA VIEW</span>
+    </div>
+    <div style="margin-top:16px;font-size:10px;color:var(--midgray)">Point camera at resident QR code</div>
+    <div style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">Or enter manually:</div>
+    <input class="input" id="scan-input" placeholder="RES-XXXX" style="max-width:200px;text-align:center;font-size:16px;letter-spacing:.2em">
+    <button class="btn primary" id="do-scan-btn" style="margin-top:8px;width:100%;justify-content:center">SUBMIT</button></div>
+  </div>`:`<div>
+    <div class="lbl" style="margin-bottom:12px">Enter Resident ID or PIN</div>
+    <input class="input" id="scan-input" placeholder="RES-XXXX or 4-digit PIN" style="font-size:18px;letter-spacing:.2em;text-align:center;padding:16px">
+    <button class="btn primary" id="do-scan-btn" style="margin-top:8px;width:100%;justify-content:center;padding:14px">SUBMIT</button>
+  </div>`}
+  ${state.scanResult?renderScanResult():''}</div>`}
+
+function renderScanResult(){
+  const r=state.scanResult;
+  if(r.error){
+    return`<div class="scan-result error" style="margin-top:16px">
+    <div style="font-size:10px;letter-spacing:.15em;margin-bottom:8px">ACCESS DENIED</div>
+    <div class="type-badge">${r.error}</div>
+    <button class="btn sm" id="clear-scan" style="margin-top:16px">SCAN NEXT</button>
+  </div>`;
+  }
+  return`<div class="scan-result ${r.type.toLowerCase()}" style="margin-top:16px">
+  <div style="font-size:10px;letter-spacing:.15em;margin-bottom:8px">SCAN SUCCESSFUL</div>
+  <div style="font-size:20px;font-weight:500">${r.name}</div>
+  <div style="font-size:12px;color:var(--midgray)">Unit ${r.unit} · ${r.residentId}</div>
+  <div class="type-badge">${r.type}</div>
+  <div style="font-size:11px;color:var(--midgray);margin-top:4px">${fmtDateTime(r.timestamp)} · ${r.method}</div>
+  <button class="btn sm primary" id="clear-scan" style="margin-top:16px">SCAN NEXT</button>
+</div>`}
+
+function renderGuardVisitors(){
+  const today=new Date().toISOString().split('T')[0];
+  const vis=state.visitors.filter(v=>v.visitDate===today&&v.status==='approved');
+  return`<div>
+  <div class="lbl" style="margin-bottom:12px">Today's Approved Visitors — ${today}</div>
+  ${vis.length===0?`<div class="empty-state"><p>No approved visitors today</p></div>`:
+  `<div>${vis.map(v=>`<div style="border:var(--border);padding:16px;margin-bottom:-1px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:14px;font-weight:500">${v.name}</div>
+      <div style="font-size:11px;color:var(--midgray);margin-top:4px">Host: ${v.hostName} · Unit ${v.hostUnit}</div>
+      <div style="font-size:11px;color:var(--midgray)">Purpose: ${v.purpose}</div></div>
+      <div><span class="badge approved">APPROVED</span></div>
+    </div>
+  </div>`).join('')}</div>`}
+</div>`}
+
+function renderGuardLog(){
+  const todayLogs=state.logs.filter(l=>isToday(l.timestamp)).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  // Group by hour
+  const byHour={};
+  todayLogs.forEach(l=>{const h=new Date(l.timestamp).getHours();if(!byHour[h])byHour[h]=[];byHour[h].push(l);});
+  const hours=Object.keys(byHour).sort((a,b)=>b-a);
+  return`<div>
+  <div class="lbl" style="margin-bottom:12px">Today's Scans — ${todayLogs.length} records</div>
+  ${todayLogs.length===0?`<div class="empty-state"><p>No scans today</p></div>`:
+  hours.map(h=>`<div style="margin-bottom:16px">
+    <div style="font-size:10px;letter-spacing:.15em;color:var(--midgray);padding:6px 0;border-bottom:1px solid var(--lightgray);margin-bottom:4px">${h}:00 — ${parseInt(h)+1}:00</div>
+    ${byHour[h].map(l=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--lightgray)">
+      <span class="badge ${l.type.toLowerCase()}">${l.type}</span>
+      <div style="flex:1"><div style="font-size:12px">${l.name} — Unit ${l.unit}</div></div>
+      <div style="font-size:11px;color:var(--midgray)">${fmtTime(l.timestamp)}</div>
+    </div>`).join('')}
+  </div>`).join('')}
+</div>`}
+
+// ==================== RESIDENT PORTAL ====================
+function renderResident(){
+  if(!state.residentSession)return renderResidentLogin();
+  return renderResidentPortal();
+}
+
+function renderResidentLogin(){
+  return`<div class="login-page">
+  <div class="login-box">
+    <div class="login-brand">SECURELOG</div>
+    <div class="login-sub">Resident Portal</div>
+    <div class="form-group"><label class="lbl">Resident ID</label><input class="input" id="res-login-id" placeholder="RES-XXXX"></div>
+    <div class="form-group"><label class="lbl">4-Digit PIN</label><input class="input" type="password" id="res-login-pin" placeholder="••••" maxlength="4"></div>
+    <button class="btn primary" style="width:100%;justify-content:center" id="res-login-btn">ACCESS PORTAL</button>
+    <div style="margin-top:12px;text-align:center"><button class="btn sm" id="back-to-login">← BACK TO MAIN LOGIN</button></div>
+  </div>
+</div>`}
+
+function renderResidentPortal(){
+  const r=state.residentSession;
+  const myLogs=state.logs.filter(l=>l.residentId===r.residentId).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).slice(0,30);
+  const myVisitors=state.visitors.filter(v=>v.hostResidentId===r.residentId);
+  return`<div class="resident-page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:var(--border)">
+    <div>
+      <div class="lbl">SECURELOG RESIDENT PORTAL</div>
+      <div style="font-size:20px;font-weight:300;margin-top:4px">${r.name}</div>
+      <div style="display:flex;gap:8px;margin-top:6px"><span class="badge active">UNIT ${r.unit}</span><span style="font-size:11px;color:var(--midgray)">${r.residentId}</span></div>
+    </div>
+    <button class="btn sm danger" id="res-logout-btn">LOG OUT</button>
+  </div>
+  <div style="text-align:center;padding:24px;border:var(--border);margin-bottom:24px">
+    <div class="lbl" style="margin-bottom:16px">YOUR ACCESS QR CODE</div>
+    <div style="display:inline-block;padding:16px;background:#fff;border:var(--border)">
+      <canvas id="res-qr-canvas" width="180" height="180"></canvas>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--midgray)">${r.residentId}</div>
+    <button class="btn sm" style="margin-top:12px" id="res-download-qr">DOWNLOAD QR</button>
+  </div>
+  <div style="margin-bottom:24px">
+    <div class="lbl" style="margin-bottom:12px">My Access Log (Last 30 Days)</div>
+    ${myLogs.length===0?`<div class="empty-state"><p>No log history</p></div>`:`
+    <table><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Method</th></tr></thead><tbody>
+    ${myLogs.map(l=>`<tr><td style="font-size:11px">${fmt(l.timestamp)}</td><td style="font-size:11px">${fmtTime(l.timestamp)}</td><td><span class="badge ${l.type.toLowerCase()}">${l.type}</span></td><td style="font-size:10px;color:var(--midgray)">${l.method}</td></tr>`).join('')}
+    </tbody></table>`}
+  </div>
+  <div>
+    <div class="lbl" style="margin-bottom:12px">My Visitor Requests</div>
+    ${myVisitors.length===0?`<div class="empty-state"><p>No visitor requests</p></div>`:`
+    <table><thead><tr><th>Visitor</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead><tbody>
+    ${myVisitors.map(v=>`<tr><td>${v.name}</td><td style="font-size:11px">${v.purpose}</td><td style="font-size:11px;color:var(--midgray)">${v.visitDate}</td><td><span class="badge ${v.status}">${v.status.toUpperCase()}</span></td></tr>`).join('')}
+    </tbody></table>`}
+  </div>
+</div>`}
+
+// ==================== ICONS ====================
+function icon(path,size=16){return`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">${path}</svg>`}
+function iconGrid(s){return icon('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',s)}
+function iconList(s){return icon('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',s)}
+function iconUsers(s){return icon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',s)}
+function iconShield(s){return icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',s)}
+function iconBan(s){return icon('<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',s)}
+function iconUser(s){return icon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',s)}
+
+// ==================== QR GENERATION ====================
+function drawQR(canvasId, text){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const size=canvas.width;
+  // Simple placeholder QR-like pattern based on text hash
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#0a0a0a';
+  const cellSize=size/25;
+  // deterministic pattern from text
+  let seed=0;for(let i=0;i<text.length;i++)seed=(seed*31+text.charCodeAt(i))&0xffffffff;
+  function rng(){seed=((seed*1664525+1013904223)&0xffffffff)>>>0;return seed/0xffffffff;}
+  // Draw finder patterns (corners)
+  [[0,0],[18,0],[0,18]].forEach(([cx,cy])=>{
+    ctx.fillStyle='#0a0a0a';ctx.fillRect(cx*cellSize,cy*cellSize,7*cellSize,7*cellSize);
+    ctx.fillStyle='#fff';ctx.fillRect((cx+1)*cellSize,(cy+1)*cellSize,5*cellSize,5*cellSize);
+    ctx.fillStyle='#0a0a0a';ctx.fillRect((cx+2)*cellSize,(cy+2)*cellSize,3*cellSize,3*cellSize);
+  });
+  // Data modules
+  for(let r=0;r<25;r++){for(let c=0;c<25;c++){
+    if((r<8&&c<8)||(r<8&&c>16)||(r>16&&c<8))continue;
+    if(rng()>0.5){ctx.fillStyle='#0a0a0a';ctx.fillRect(c*cellSize,r*cellSize,cellSize,cellSize);}
+  }}
+}
+
+// ==================== EVENT HANDLING ====================
+function attachEvents(){
+  // Login
+  document.getElementById('login-role')?.addEventListener('change',function(){
+    const lbl=document.getElementById('login-id-label');
+    const pl=document.getElementById('login-id');
+    if(this.value==='resident'){lbl.textContent='Resident ID';pl.placeholder='RES-XXXX';}
+    else if(this.value==='guard'){lbl.textContent='Username';pl.placeholder='username';}
+    else{lbl.textContent='Email / Username';pl.placeholder='admin';}
+  });
+  document.getElementById('login-btn')?.addEventListener('click',handleLogin);
+  document.getElementById('login-pw')?.addEventListener('keyup',e=>{if(e.key==='Enter')handleLogin();});
+
+  // Logout
+  document.getElementById('logout-btn')?.addEventListener('click',()=>{state.view='login';state.user=null;render();});
+
+  // Admin nav
+  document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click',function(){state.adminPage=this.dataset.nav;state.modal=null;render();}));
+
+  // Log filters
+  document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('input',function(){if(!state.logFilter)state.logFilter={};state.logFilter[this.dataset.filter]=this.value;state.logPage=1;render();}));
+  document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('change',function(){if(!state.logFilter)state.logFilter={};state.logFilter[this.dataset.filter]=this.value;state.logPage=1;render();}));
+
+  // Res filters
+  document.querySelectorAll('[data-res-filter]').forEach(el=>el.addEventListener('input',function(){if(!state.resFilter)state.resFilter={};state.resFilter[this.dataset.resFilter]=this.value;render();}));
+  document.querySelectorAll('[data-res-filter]').forEach(el=>el.addEventListener('change',function(){if(!state.resFilter)state.resFilter={};state.resFilter[this.dataset.resFilter]=this.value;render();}));
+
+  // Pagination
+  document.querySelectorAll('[data-pg]').forEach(el=>el.addEventListener('click',function(){if(!this.disabled){state.logPage=parseInt(this.dataset.pg);render();}}));
+
+  // Export CSV
+  document.getElementById('export-csv')?.addEventListener('click',()=>{
+    const rows=[['ID','ResidentID','Name','Unit','Type','Timestamp','Method'],...state.logs.map(l=>[l.id,l.residentId,l.name,l.unit,l.type,fmtDateTime(l.timestamp),l.method])];
+    const csv=rows.map(r=>r.join(',')).join('\n');
+    const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='securelog_export.csv';a.click();
+    toast('CSV exported');
+  });
+
+  // Residents actions
+  document.getElementById('add-resident-btn')?.addEventListener('click',()=>{state.modal={type:'add-resident'};render();});
+  document.querySelectorAll('[data-action="edit-resident"]').forEach(el=>el.addEventListener('click',function(){const r=state.residents.find(x=>x.id===this.dataset.id);if(r){state.modal={type:'edit-resident',data:r};render();}}));
+  document.querySelectorAll('[data-action="view-qr"]').forEach(el=>el.addEventListener('click',function(){const r=state.residents.find(x=>x.id===this.dataset.id);if(r){state.modal={type:'view-qr',data:r};render();setTimeout(()=>drawQR('qr-canvas',r.residentId),50);}}));
+  document.querySelectorAll('[data-action="toggle-resident"]').forEach(el=>el.addEventListener('click',function(){
+    const r=state.residents.find(x=>x.id===this.dataset.id);if(!r)return;
+    r.status=r.status==='active'?'inactive':'active';toast(`${r.name} ${r.status}`,'success');render();
+  }));
+  document.querySelectorAll('[data-action="reset-pin"]').forEach(el=>el.addEventListener('click',function(){
+    const r=state.residents.find(x=>x.id===this.dataset.id);if(!r)return;
+    const p=randomPin();r.pin=p;toast(`PIN reset to ${p}`,'success');
+  }));
+  document.getElementById('save-resident-btn')?.addEventListener('click',()=>{
+    const name=document.getElementById('new-res-name')?.value.trim();
+    const unit=document.getElementById('new-res-unit')?.value.trim();
+    if(!name||!unit){toast('Name and unit are required','error');return;}
+    const r={id:uid(),residentId:document.getElementById('new-res-id').value,name,unit,email:document.getElementById('new-res-email').value,phone:document.getElementById('new-res-phone').value,status:'active',pin:document.getElementById('new-res-pin').value,createdAt:new Date()};
+    state.residents.push(r);toast('Resident registered','success');state.modal=null;render();
+  });
+  document.getElementById('update-resident-btn')?.addEventListener('click',()=>{
+    const id=document.getElementById('edit-res-id')?.value;
+    const r=state.residents.find(x=>x.id===id);if(!r)return;
+    r.name=document.getElementById('edit-res-name').value;
+    r.unit=document.getElementById('edit-res-unit').value;
+    r.email=document.getElementById('edit-res-email').value;
+    r.phone=document.getElementById('edit-res-phone').value;
+    r.status=document.getElementById('edit-res-status').value;
+    toast('Resident updated','success');state.modal=null;render();
+  });
+
+  // QR download
+  document.getElementById('download-qr-btn')?.addEventListener('click',()=>{
+    const canvas=document.getElementById('qr-canvas');if(!canvas)return;
+    const a=document.createElement('a');a.href=canvas.toDataURL();a.download='qr.png';a.click();
+  });
+
+  // Guards
+  document.getElementById('add-guard-btn')?.addEventListener('click',()=>{state.modal={type:'add-guard'};render();});
+  document.querySelectorAll('[data-action="edit-guard"]').forEach(el=>el.addEventListener('click',function(){const g=state.guards.find(x=>x.id===this.dataset.id);if(g){state.modal={type:'edit-guard',data:g};render();}}));
+  document.querySelectorAll('[data-action="toggle-guard"]').forEach(el=>el.addEventListener('click',function(){const g=state.guards.find(x=>x.id===this.dataset.id);if(!g)return;g.status=g.status==='active'?'revoked':'active';toast(`Guard ${g.status}`,'success');render();}));
+  document.getElementById('save-guard-btn')?.addEventListener('click',()=>{
+    const name=document.getElementById('new-guard-name')?.value.trim();
+    const user=document.getElementById('new-guard-user')?.value.trim();
+    if(!name||!user){toast('Name and username required','error');return;}
+    state.guards.push({id:uid(),name,username:user,shift:document.getElementById('new-guard-shift').value,status:'active',createdAt:new Date()});
+    toast('Guard created','success');state.modal=null;render();
+  });
+  document.getElementById('update-guard-btn')?.addEventListener('click',()=>{
+    const id=document.getElementById('edit-guard-id')?.value;
+    const g=state.guards.find(x=>x.id===id);if(!g)return;
+    g.name=document.getElementById('edit-guard-name').value;
+    g.shift=document.getElementById('edit-guard-shift').value;
+    toast('Guard updated','success');state.modal=null;render();
+  });
+
+  // Blacklist
+  document.getElementById('add-blacklist-btn')?.addEventListener('click',()=>{state.modal={type:'add-blacklist'};render();});
+  document.querySelectorAll('[data-action="remove-blacklist"]').forEach(el=>el.addEventListener('click',function(){
+    const id=this.dataset.id;
+    state.modal={type:'confirm',data:{message:'Remove this entry from the blacklist?',onConfirm:()=>{state.blacklist=state.blacklist.filter(b=>b.id!==id);toast('Entry removed');state.modal=null;render();}}};render();
+  }));
+  document.getElementById('save-blacklist-btn')?.addEventListener('click',()=>{
+    const name=document.getElementById('bl-name')?.value.trim();
+    const reason=document.getElementById('bl-reason')?.value.trim();
+    if(!name||!reason){toast('Name and reason required','error');return;}
+    state.blacklist.push({id:uid(),name,type:document.getElementById('bl-type').value,reason,dateAdded:new Date().toISOString().split('T')[0]});
+    toast('Added to blacklist','success');state.modal=null;render();
+  });
+
+  // Visitors
+  document.querySelectorAll('[data-visitor-tab]').forEach(el=>el.addEventListener('click',function(){state.visitorTab=this.dataset.visitorTab;render();}));
+  document.getElementById('add-visitor-btn')?.addEventListener('click',()=>{state.modal={type:'add-visitor'};render();});
+  document.querySelectorAll('[data-action="approve-visitor"]').forEach(el=>el.addEventListener('click',function(){const v=state.visitors.find(x=>x.id===this.dataset.id);if(v){v.status='approved';toast('Visitor approved');render();}}));
+  document.querySelectorAll('[data-action="reject-visitor"]').forEach(el=>el.addEventListener('click',function(){const v=state.visitors.find(x=>x.id===this.dataset.id);if(v){v.status='rejected';toast('Visitor rejected','error');render();}}));
+  document.getElementById('save-visitor-btn')?.addEventListener('click',()=>{
+    const name=document.getElementById('vis-name')?.value.trim();
+    const hostEl=document.getElementById('vis-host');
+    const hostId=hostEl?.value;
+    const purpose=document.getElementById('vis-purpose')?.value.trim();
+    const date=document.getElementById('vis-date')?.value;
+    if(!name||!hostId||!purpose||!date){toast('All fields required','error');return;}
+    const hostOpt=hostEl.selectedOptions[0];
+    state.visitors.push({id:uid(),name,hostResidentId:hostId,hostName:hostOpt.dataset.name,hostUnit:hostOpt.dataset.unit,purpose,visitDate:date,status:'pending',createdAt:new Date()});
+    toast('Visitor registered','success');state.modal=null;render();
+  });
+
+  // Modal close
+  document.getElementById('close-modal')?.addEventListener('click',()=>{state.modal=null;render();});
+  document.getElementById('close-modal-btn')?.addEventListener('click',()=>{state.modal=null;render();});
+  document.getElementById('modal-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget){state.modal=null;render();}});
+  document.getElementById('confirm-action-btn')?.addEventListener('click',()=>{if(state.modal?.data?.onConfirm)state.modal.data.onConfirm();});
+
+  // Guard nav
+  document.querySelectorAll('[data-guard-nav]').forEach(el=>el.addEventListener('click',function(){state.guardPage=this.dataset.guardNav;render();}));
+  document.querySelectorAll('[data-scan-mode]').forEach(el=>el.addEventListener('click',function(){state.scanMode=this.dataset.scanMode;state.scanResult=null;render();}));
+  document.getElementById('do-scan-btn')?.addEventListener('click',handleScan);
+  document.getElementById('scan-input')?.addEventListener('keyup',e=>{if(e.key==='Enter')handleScan();});
+  document.getElementById('clear-scan')?.addEventListener('click',()=>{state.scanResult=null;render();setTimeout(()=>document.getElementById('scan-input')?.focus(),50);});
+
+  // Resident portal
+  document.getElementById('res-login-btn')?.addEventListener('click',handleResidentLogin);
+  document.getElementById('res-login-pin')?.addEventListener('keyup',e=>{if(e.key==='Enter')handleResidentLogin();});
+  document.getElementById('back-to-login')?.addEventListener('click',()=>{state.view='login';render();});
+  document.getElementById('res-logout-btn')?.addEventListener('click',()=>{state.residentSession=null;state.view='login';render();});
+  document.getElementById('res-download-qr')?.addEventListener('click',()=>{
+    const canvas=document.getElementById('res-qr-canvas');if(!canvas)return;
+    const a=document.createElement('a');a.href=canvas.toDataURL();a.download='my_qr.png';a.click();
+  });
+
+  // Draw QR codes after render
+  if(state.view==='resident'&&state.residentSession){
+    setTimeout(()=>drawQR('res-qr-canvas',state.residentSession.residentId),50);
+  }
+}
+
+// ==================== LOGIC ====================
+function handleLogin(){
+  const role=document.getElementById('login-role').value;
+  const id=document.getElementById('login-id').value.trim();
+  const pw=document.getElementById('login-pw').value;
+  if(role==='admin'){
+    if(id==='admin'&&pw==='admin'){state.view='admin';state.user={role:'admin',name:'Administrator'};render();}
+    else{toast('Invalid admin credentials','error');}
+  } else if(role==='guard'){
+    if(id==='guard'&&pw==='guard'){state.view='guard';state.user={role:'guard',name:'Ray Valdez'};render();}
+    else{toast('Invalid guard credentials','error');}
+  } else if(role==='resident'){
+    // redirect to resident portal
+    state.view='resident';render();
+    setTimeout(()=>{
+      const ridEl=document.getElementById('res-login-id');
+      const pinEl=document.getElementById('res-login-pin');
+      if(ridEl)ridEl.value=id;
+      if(pinEl)pinEl.value=pw;
+    },50);
+  }
+}
+
+function handleResidentLogin(){
+  const rid=document.getElementById('res-login-id')?.value.trim();
+  const pin=document.getElementById('res-login-pin')?.value.trim();
+  if(!rid||!pin){toast('Enter Resident ID and PIN','error');return;}
+  const r=state.residents.find(x=>x.residentId===rid&&x.pin===pin);
+  if(!r){toast('Invalid ID or PIN','error');return;}
+  if(r.status!=='active'){toast('Account is inactive','error');return;}
+  state.residentSession=r;render();
+}
+
+function handleScan(){
+  const input=document.getElementById('scan-input')?.value.trim();
+  if(!input){toast('Enter a value','error');return;}
+  // Lookup by residentId or PIN
+  let resident=state.residents.find(r=>r.residentId===input);
+  if(!resident)resident=state.residents.find(r=>r.pin===input);
+  if(!resident){state.scanResult={error:'RESIDENT NOT FOUND'};render();return;}
+  if(resident.status!=='active'){state.scanResult={error:'ACCOUNT INACTIVE'};render();return;}
+  // Check blacklist
+  const inBlacklist=state.blacklist.some(b=>b.name.toLowerCase()===resident.name.toLowerCase());
+  if(inBlacklist){state.scanResult={error:'BLACKLISTED — ENTRY DENIED'};render();return;}
+  // Determine ENTRY or EXIT
+  const todayLogs=state.logs.filter(l=>l.residentId===resident.residentId&&isToday(l.timestamp)).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  const lastLog=todayLogs[0];
+  const type=(!lastLog||lastLog.type==='EXIT')?'ENTRY':'EXIT';
+  const method=state.scanMode==='qr'?'QR_SCAN':'MANUAL';
+  const log={id:uid(),residentId:resident.residentId,name:resident.name,unit:resident.unit,type,timestamp:new Date(),method};
+  state.logs.push(log);
+  state.scanResult={...log,...resident};
+  render();
+  setTimeout(()=>{state.scanResult=null;render();},5000);
+}
+
+// ==================== INIT ====================
+render();
+</script>
+</body>
+</html>
+apps-fileview.texmex_20260311.11_p1
+securelog.html
+Displaying securelog.html.
